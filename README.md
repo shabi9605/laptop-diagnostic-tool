@@ -7,54 +7,110 @@ Reads a laptop's hardware and writes one JSON report in the Aiken shape
 panel data are local to the machine, and reading them over the network would need credentials,
 remote access and firewall changes on every unit. The UI is a local web page served on `127.0.0.1`.
 
-## Run it
+## Which method to use
 
-Needs Python 3.12+, and Node.js 22+ the first time to build the UI. The OS is detected
-automatically.
+| Method | Needs on the laptop | Use it for |
+|---|---|---|
+| **A. Standalone package** | Nothing. No Python, Node.js or internet | Normal work: operators scanning laptops |
+| **B. Terminal only** (`--scan-once`) | Same as A | Scripts, admin scans, or when no browser is usable |
+| **C. From source** | Python 3.12+; Node.js 22+ and internet on the first run | Developing or reviewing the code |
+
+The OS is detected automatically. Each package runs only on its own OS and processor:
+
+| Laptop | Package |
+|---|---|
+| Windows 10/11, Intel or AMD | `laptop-diagnostic-windows-x64.zip` |
+| Linux, Intel or AMD | `laptop-diagnostic-linux-x64.tar.gz` |
+| Mac with Apple Silicon (M1 or later) | `laptop-diagnostic-macos-arm64.tar.gz` |
+| Mac with Intel | `laptop-diagnostic-macos-x64.tar.gz` |
+
+**Get them:** GitHub → **Actions** → latest **CI** run → **Artifacts**. This needs a GitHub login, and
+files expire after 30 days. GitHub wraps each one in a `.zip`; extract that first.
+
+### A. Standalone package
+
+Format a USB stick as **exFAT**, extract the packages to it once (one folder per OS), and carry it
+from laptop to laptop.
+
+| OS | Start it |
+|---|---|
+| Windows | Open the folder and run `laptop-diagnostic.exe`. If SmartScreen appears: **More info → Run anyway**. For SMART and power-on hours: right-click → **Run as administrator** |
+| macOS | In Terminal, in the folder: `./laptop-diagnostic`. If macOS blocks it: `xattr -dr com.apple.quarantine .` in that folder, then again |
+| Linux | In a terminal, in the folder: `./laptop-diagnostic`. If it is not executable: copy the folder to `/tmp` and run it there |
+
+The browser opens; click **Start diagnostic**. Press Ctrl+C in the terminal window to stop the app.
+
+Reports are saved in `reports/` next to the program, so they stay on the stick. If the stick is
+read-only they go to `LaptopDiagnostic/reports` in the user's home folder. The start screen shows
+the location, and `LDT_REPORT_DIR` overrides it.
+
+### B. Terminal only
 
 ```sh
-# macOS and Linux
-sh scripts/run.sh                # opens the UI; click "Start diagnostic"
-sh scripts/run.sh --scan-once    # no UI: scan, save the report, print its path
-
-# Windows
-powershell -ExecutionPolicy Bypass -File scripts\run.ps1
+./laptop-diagnostic --scan-once         # macOS, Linux
+sudo ./laptop-diagnostic --scan-once    # Linux, for serials, SMART and power-on hours
+laptop-diagnostic.exe --scan-once       # Windows
 ```
 
-Some values need more rights; without them the rest of the scan still completes:
+It prints warnings and the report path. Exit code: 0 saved, 1 failed, 2 unsupported OS.
+
+### C. From source
+
+```sh
+sh scripts/run.sh                                           # macOS, Linux
+powershell -ExecutionPolicy Bypass -File scripts\run.ps1    # Windows
+```
+
+Both accept `--scan-once`. Reports go to `reports/` in the project. Tests:
+`.venv/bin/python -m pip install -r requirements/dev.txt`, `(cd frontend && npm ci)`, then
+`sh scripts/check.sh`. To build a package for the current OS, build the UI and run
+`packaging/build.py` with the `.venv` Python.
+
+## Scenarios
+
+| Situation | What to do |
+|---|---|
+| No Python or other software installed | Method A |
+| No internet | Methods A and B work offline |
+| No admin password | Scan normally. Only the values in the next table are missing |
+| Serial numbers missing on Linux | Method B with `sudo` |
+| Keyboard test and root values together on Linux | `sudo ./laptop-diagnostic --no-browser`, then open the printed address |
+| Broken screen | Use an external monitor. It is not reported as the laptop's panel |
+| Browser does not open | Open the address printed in the terminal, or use method B |
+| Several drives, RAM modules or adapters | Each gets its own entry |
+| One component cannot be read | The rest is still reported, with a warning |
+| Locked user account | Not possible: the program must be started by a signed-in user |
+| No OS, or a wiped drive (Intel/AMD PC) | Not supported yet. *Untested idea:* start a ready-made Linux live USB without installing it, then use the Linux package from a second stick with `sudo` |
+| No OS on an Apple Silicon Mac | Not possible: it needs macOS to start |
+| Windows on ARM, Linux on ARM, ChromeOS | No package |
+| Windows in S mode, or managed devices that block unknown programs | Windows will refuse to run it |
+| Many laptops | One stick works for all: every scan gets its own file name |
+
+Values that need more rights:
 
 | OS | Needs elevation | How |
 |---|---|---|
 | macOS | Nothing | |
-| Linux | Serial numbers, UUID, SMART, power-on hours | Run once normally, then `sudo sh scripts/run.sh --scan-once` |
-| Windows | SMART, power-on hours | Start PowerShell as administrator |
+| Linux | Serial numbers, UUID, SMART, power-on hours | `sudo` |
+| Windows | SMART, power-on hours | Run as administrator |
 
-Reports go to `reports/` (`~/LaptopDiagnostic/reports` in the packaged build). Set `LDT_REPORT_DIR`
-to write elsewhere, for example to a USB stick.
-
-Optional: `smartctl` from smartmontools, for power-on hours on macOS and for SMART status and
-power-on hours on Linux. `iw` and `ethtool` add Wi-Fi generation and LAN speed on Linux. The app
-uses these tools when present and never installs them.
-
-**Operator build** (no Python or Node.js needed to run it): install `requirements/dev.txt` in
-`.venv`, build the UI, then run `packaging/build.py` with the `.venv` Python. It creates
-`dist/laptop-diagnostic/` for the current OS and architecture only, unsigned.
-
-**Tests:** `.venv/bin/python -m pip install -r requirements/dev.txt`, `(cd frontend && npm ci)`,
-then `sh scripts/check.sh`.
+Optional tools, used when present and never installed: `smartctl` (smartmontools) for power-on
+hours on macOS and for SMART and power-on hours on Linux; `iw` and `ethtool` for Wi-Fi generation
+and LAN speed on Linux.
 
 ## Tested on
 
 | Platform | Status |
 |---|---|
 | MacBook Air M4, macOS 15.6 (arm64) | Real scans: UI, terminal and packaged build |
-| Linux (Dell, HP, Lenovo and others) | Written, **not tested on a real laptop**. Runs in a container without errors; parsing is unit-tested with hand-written data |
-| Windows 10/11 (same makers) | Written, **never run on Windows**. Queries were syntax-checked and run against stubs in PowerShell 7 on Linux; parsing is unit-tested with hand-written data |
-| Intel Mac | Parsers partly handle it; never run on one |
+| Linux x64 (Dell, HP, Lenovo and others) | Builds and scans on a CI virtual machine, and in a container with no Python. **Not tested on a real laptop** |
+| Windows x64 (same makers) | Builds and scans on a CI virtual machine, without Python on the PATH. **Not tested on a real laptop** |
+| Intel Mac | Builds and scans on a CI machine. **Not tested on a real laptop** |
 
-The UI shows a caution on every platform except the first.
-`.github/workflows/ci.yml` runs the tests and a real scan on Windows, Linux and macOS virtual
-machines. These have no battery, panel or SMART, so it does not replace testing on laptops.
+Virtual machines have no battery, panel or SMART, and CI checks that a valid report is written, not
+that its values are right. Windows and Linux parsing is unit-tested with hand-written data. The UI
+shows a caution on every platform except the first. Run as administrator (Windows) and `sudo`
+(Linux) have not been tried on a laptop.
 
 Sample output from the MacBook Air, serials replaced: `samples/macbook-air-m4-redacted.json`.
 
