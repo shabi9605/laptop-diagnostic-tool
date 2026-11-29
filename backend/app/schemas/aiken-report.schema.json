@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aiken-compatible laptop report (no Erasure)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "UnitID",
+    "LotID",
+    "ProductType",
+    "Manufacturer",
+    "Model",
+    "PartNumber",
+    "SerialNumber",
+    "Grade",
+    "User",
+    "Audited",
+    "sprgrddata"
+  ],
+  "properties": {
+    "UnitID": {
+      "type": "string"
+    },
+    "LotID": {
+      "type": "string"
+    },
+    "ProductType": {
+      "const": "LAPTOP"
+    },
+    "Manufacturer": {
+      "type": "string"
+    },
+    "Model": {
+      "type": "string"
+    },
+    "PartNumber": {
+      "type": "string"
+    },
+    "SerialNumber": {
+      "type": "string"
+    },
+    "Grade": {
+      "type": "string"
+    },
+    "User": {
+      "type": "string"
+    },
+    "Audited": {
+      "type": "string",
+      "pattern": "^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}$"
+    },
+    "sprgrddata": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "Category",
+          "Manufacturer",
+          "Model",
+          "Serial",
+          "Size",
+          "Speed",
+          "Info1",
+          "Info2",
+          "Info3",
+          "Tested",
+          "TestComment"
+        ],
+        "properties": {
+          "Category": {
+            "enum": [
+              "BOARD",
+              "CPU",
+              "RAM",
+              "BATTERY",
+              "PORT",
+              "VIDEO",
+              "LCD",
+              "AUDIO",
+              "MICROPHONE",
+              "WEBCAM",
+              "KEYBOARD",
+              "TOUCHPAD",
+              "COA",
+              "SECURITY",
+              "NETWORK",
+              "STORAGE"
+            ]
+          },
+          "Manufacturer": {
+            "type": "string"
+          },
+          "Model": {
+            "type": "string"
+          },
+          "Serial": {
+            "type": "string"
+          },
+          "Size": {
+            "type": "string"
+          },
+          "Speed": {
+            "type": "string"
+          },
+          "Info1": {
+            "type": "string"
+          },
+          "Info2": {
+            "type": "string"
+          },
+          "Info3": {
+            "type": "string"
+          },
+          "Tested": {
+            "enum": [
+              "Working",
+              "Failed",
+              "Not Applicable"
+            ]
+          },
+          "TestComment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+-r base.txt
+# Placeholder: the windows collector is not implemented yet.

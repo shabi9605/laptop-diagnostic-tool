@@ -1,0 +1,3 @@
+-r base.txt
+# macOS needs no extra Python packages.
+# Optional system tool: smartmontools (smartctl) for power-on hours.

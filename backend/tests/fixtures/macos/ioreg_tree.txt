@@ -1,0 +1,3 @@
+  | +-o Port-MagSafe 3@1  <class X>
+  | +-o Port-USB-C@1  <class X>
+  | +-o Port-USB-C@2  <class X>

@@ -1,0 +1,224 @@
+{
+ "SPHardwareDataType": [
+  {
+   "_name": "hardware_overview",
+   "activation_lock_status": "activation_lock_disabled",
+   "boot_rom_version": "11881.140.96",
+   "chip_type": "Apple M4",
+   "machine_model": "Mac16,12",
+   "machine_name": "MacBook Air",
+   "model_number": "MC6T4AB/A",
+   "number_processors": "proc 10:4:6",
+   "os_loader_version": "11881.140.96",
+   "physical_memory": "16 GB",
+   "platform_UUID": "00000000-0000-0000-0000-000000000000",
+   "provisioning_UDID": "0",
+   "serial_number": "FIXTURE0001"
+  }
+ ],
+ "SPMemoryDataType": [
+  {
+   "dimm_manufacturer": "Hynix",
+   "dimm_type": "LPDDR5",
+   "SPMemoryDataType": "16 GB"
+  }
+ ],
+ "SPNVMeDataType": [
+  {
+   "_items": [
+    {
+     "_name": "APPLE SSD AP0256Z",
+     "bsd_name": "disk0",
+     "detachable_drive": "no",
+     "device_model": "APPLE SSD AP0256Z",
+     "device_revision": "2077.140",
+     "device_serial": "FIXTURE0002",
+     "partition_map_type": "guid_partition_map_type",
+     "removable_media": "no",
+     "size": "251 GB",
+     "size_in_bytes": 251000193024,
+     "smart_status": "Verified",
+     "spnvme_trim_support": "Yes",
+     "volumes": [
+      {
+       "_name": "iSCPreboot",
+       "bsd_name": "disk0s1",
+       "iocontent": "Apple_APFS_ISC",
+       "size": "524.3 MB",
+       "size_in_bytes": 524288000
+      },
+      {
+       "_name": "Macintosh HD",
+       "bsd_name": "disk0s2",
+       "iocontent": "Apple_APFS",
+       "size": "245.11 GB",
+       "size_in_bytes": 245107195904
+      },
+      {
+       "_name": "Recovery",
+       "bsd_name": "disk0s3",
+       "iocontent": "Apple_APFS_Recovery",
+       "size": "5.37 GB",
+       "size_in_bytes": 5368664064
+      }
+     ]
+    }
+   ],
+   "_name": "Apple SSD Controller"
+  }
+ ],
+ "SPSerialATADataType": [],
+ "SPPowerDataType": [
+  {
+   "_name": "spbattery_information",
+   "sppower_battery_charge_info": {
+    "sppower_battery_at_warn_level": "FALSE",
+    "sppower_battery_fully_charged": "FALSE",
+    "sppower_battery_is_charging": "FALSE",
+    "sppower_battery_state_of_charge": 87
+   },
+   "sppower_battery_health_info": {
+    "sppower_battery_cycle_count": 37,
+    "sppower_battery_health": "Good",
+    "sppower_battery_health_maximum_capacity": "100%"
+   },
+   "sppower_battery_model_info": {
+    "Pack Lot Code": "0000",
+    "PCB Lot Code": "0000",
+    "sppower_battery_cell_revision": "551d",
+    "sppower_battery_device_name": "bq40z651",
+    "sppower_battery_firmware_version": "0b00",
+    "sppower_battery_hardware_revision": "0100",
+    "sppower_battery_serial_number": "FIXTURE0003"
+   }
+  }
+ ],
+ "SPDisplaysDataType": [
+  {
+   "_name": "Apple M4",
+   "spdisplays_mtlgpufamilysupport": "spdisplays_metal3",
+   "spdisplays_ndrvs": [
+    {
+     "_name": "Color LCD",
+     "_spdisplays_display-product-id": "a062",
+     "_spdisplays_display-serial-number": "0",
+     "_spdisplays_display-vendor-id": "610",
+     "_spdisplays_display-week": "0",
+     "_spdisplays_display-year": "0",
+     "_spdisplays_displayID": "1",
+     "_spdisplays_pixels": "2940 x 1912",
+     "_spdisplays_resolution": "1470 x 956 @ 60.00Hz",
+     "spdisplays_ambient_brightness": "spdisplays_yes",
+     "spdisplays_connection_type": "spdisplays_internal",
+     "spdisplays_display_type": "spdisplays_built-in-liquid-retina",
+     "spdisplays_main": "spdisplays_yes",
+     "spdisplays_mirror": "spdisplays_off",
+     "spdisplays_online": "spdisplays_yes",
+     "spdisplays_pixelresolution": "spdisplays_2560x1664Retina"
+    }
+   ],
+   "spdisplays_vendor": "sppci_vendor_Apple",
+   "sppci_bus": "spdisplays_builtin",
+   "sppci_cores": "8",
+   "sppci_device_type": "spdisplays_gpu",
+   "sppci_model": "Apple M4"
+  }
+ ],
+ "SPBluetoothDataType": [
+  {
+   "controller_properties": {
+    "controller_address": "00:00:00:00:00:00",
+    "controller_chipset": "BCM_4388C2",
+    "controller_discoverable": "attrib_off",
+    "controller_firmwareVersion": "22.5.190.764",
+    "controller_productID": "0x4A41",
+    "controller_state": "attrib_on",
+    "controller_supportedServices": "0x392039 < HFP AVRCP A2DP HID Braille LEA AACP GATT SerialPort >",
+    "controller_transport": "PCIe",
+    "controller_vendorID": "0x004C (Apple)"
+   }
+  }
+ ],
+ "SPEthernetDataType": [],
+ "SPAudioDataType": [
+  {
+   "_items": [
+    {
+     "_name": "MacBook Air Microphone",
+     "coreaudio_default_audio_input_device": "spaudio_yes",
+     "coreaudio_device_input": 1,
+     "coreaudio_device_manufacturer": "Apple Inc.",
+     "coreaudio_device_srate": 48000,
+     "coreaudio_device_transport": "coreaudio_device_type_builtin",
+     "coreaudio_input_source": "MacBook Air Microphone"
+    },
+    {
+     "_name": "MacBook Air Speakers",
+     "_properties": "coreaudio_default_audio_system_device",
+     "coreaudio_default_audio_output_device": "spaudio_yes",
+     "coreaudio_default_audio_system_device": "spaudio_yes",
+     "coreaudio_device_manufacturer": "Apple Inc.",
+     "coreaudio_device_output": 2,
+     "coreaudio_device_srate": 48000,
+     "coreaudio_device_transport": "coreaudio_device_type_builtin",
+     "coreaudio_output_source": "MacBook Air Speakers"
+    }
+   ],
+   "_name": "coreaudio_device"
+  }
+ ],
+ "SPCameraDataType": [
+  {
+   "_name": "MacBook Air Camera",
+   "spcamera_model-id": "MacBook Air Camera",
+   "spcamera_unique-id": "0"
+  }
+ ],
+ "SPiBridgeDataType": [
+  {
+   "ibridge_boot_uuid": "0",
+   "ibridge_build": "iBoot-11881.140.96",
+   "ibridge_extra_boot_policies": " ",
+   "ibridge_model_identifier_top": "Mac16,12",
+   "ibridge_sb_boot_args": "Enabled",
+   "ibridge_sb_ctrr": "Enabled",
+   "ibridge_sb_device_mdm": "No",
+   "ibridge_sb_manual_mdm": "No",
+   "ibridge_sb_other_kext": "No",
+   "ibridge_sb_sip": "Enabled",
+   "ibridge_sb_ssv": "Enabled",
+   "ibridge_secure_boot": "Full Security"
+  }
+ ],
+ "SPAirPortDataType": [
+  {
+   "spairport_airport_interfaces": [
+    {
+     "_name": "en0",
+     "spairport_caps_airdrop": "spairport_caps_supported",
+     "spairport_caps_autounlock": "spairport_caps_supported",
+     "spairport_caps_wow": "spairport_caps_supported",
+     "spairport_status_information": "spairport_status_connected",
+     "spairport_supported_phymodes": "802.11 a/b/g/n/ac/ax",
+     "spairport_wireless_card_type": "spairport_wireless_card_type_wifi (0x14E4, 0x4388)",
+     "spairport_wireless_firmware_version": "wl0: Jun 24 2025 04:56:40 version 23.40.31.0.41.51.179 FWID 01-435c4c4d\nIO80211_driverkit-1485.7 \"IO80211_driverkit-1485.7\" Jul 15 2025 20:46:41",
+     "spairport_wireless_locale": "Unknown",
+     "spairport_wireless_mac_address": "00:00:00:00:00:00"
+    },
+    {
+     "_name": "awdl0",
+     "spairport_wireless_mac_address": "00:00:00:00:00:00"
+    }
+   ],
+   "spairport_software_information": {
+    "spairport_corewlan_version": "16.0 (1657)",
+    "spairport_corewlankit_version": "16.0 (1657)",
+    "spairport_diagnostics_version": "11.0 (1163)",
+    "spairport_extra_version": "17.0 (1728)",
+    "spairport_family_version": "12.0 (1200.13.1)",
+    "spairport_profiler_version": "15.0 (1502)",
+    "spairport_utility_version": "6.3.9 (639.26)"
+   }
+  }
+ ]
+}

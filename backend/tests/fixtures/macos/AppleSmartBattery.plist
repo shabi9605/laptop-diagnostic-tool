@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>AppleRawMaxCapacity</key>
+		<integer>4629</integer>
+		<key>BatteryInstalled</key>
+		<true/>
+		<key>CycleCount</key>
+		<integer>37</integer>
+		<key>DesignCapacity</key>
+		<integer>4629</integer>
+		<key>DeviceName</key>
+		<string>bq40z651</string>
+		<key>ManufacturerData</key>
+		<data>
+		AAAAAAsAAQBVHQAABDM1MTMDMDBBA0FUTAAfAAAAAAA=
+		</data>
+		<key>MaxCapacity</key>
+		<integer>100</integer>
+		<key>Serial</key>
+		<string>FIXTURE0003</string>
+	</dict>
+</array>
+</plist>

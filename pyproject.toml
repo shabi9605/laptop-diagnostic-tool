@@ -1,0 +1,25 @@
+[project]
+name = "laptop-diagnostic-tool"
+version = "0.1.0"
+description = "Read-only laptop hardware diagnostic with Aiken-compatible JSON reports"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["backend/tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["S"]
+
+[tool.mypy]
+mypy_path = "backend"
+packages = ["app"]
+strict = true
+plugins = ["pydantic.mypy"]
