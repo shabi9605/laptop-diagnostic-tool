@@ -5,10 +5,8 @@ export interface Reading<T> { value: T | null; status: Availability; source: str
 
 export interface Health {
   app: string; version: string; os_name: string; os_version: string;
-  architecture: string; supported: boolean;
+  architecture: string; supported: boolean; verified: boolean;
 }
-
-export interface Inventory { unit_id: string; lot_id: string; grade: string; user: string }
 
 export type ScanStatus = "running" | "completed" | "completed_with_warnings" | "failed";
 
@@ -58,7 +56,8 @@ export interface Hardware {
     power_on_hours: Reading<number>; internal: boolean | null;
   }[];
   batteries: {
-    design_capacity_mah: Reading<number>; full_charge_capacity_mah: Reading<number>;
+    capacity_unit: string; design_capacity: Reading<number>;
+    full_charge_capacity: Reading<number>;
     charge_percent: Reading<number>; health_percent: Reading<number>; cycle_count: Reading<number>;
   }[];
   displays: {

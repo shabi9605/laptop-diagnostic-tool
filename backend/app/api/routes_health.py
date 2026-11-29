@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from app.collectors.registry import PlatformInfo
+from app.collectors.registry import PlatformInfo, is_verified
 from app.core.config import APP_NAME, APP_VERSION
 from app.core.keyboard import KEY_ROWS
 
@@ -15,6 +15,7 @@ class Health(BaseModel):
     os_version: str
     architecture: str
     supported: bool
+    verified: bool
 
 
 class Key(BaseModel):
@@ -32,6 +33,7 @@ def health(request: Request) -> Health:
         os_version=info.os_version,
         architecture=info.architecture,
         supported=request.app.state.scans is not None,
+        verified=is_verified(info),
     )
 
 

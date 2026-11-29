@@ -124,8 +124,8 @@ def test_external_drives_and_displays_are_not_part_of_the_laptop():
 
 def test_battery_health_is_not_the_charge_level():
     battery = BatteryInfo(
-        design_capacity_mah=r(4000),
-        full_charge_capacity_mah=r(3200),
+        design_capacity=r(4000),
+        full_charge_capacity=r(3200),
         health_percent=r(80.0),
         charge_percent=r(55),
         cycle_count=r(0),

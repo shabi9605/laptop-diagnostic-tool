@@ -78,7 +78,7 @@ def test_multiple_drives_and_hdd_detection(disk_info):
 
 def test_battery(mac_collector):
     battery = mac_collector.collect_batteries().data[0]
-    assert battery.design_capacity_mah.value == 4629
+    assert battery.design_capacity.value == 4629
     assert battery.manufacturer.value == "ATL"
     assert battery.model.value is None  # bq40z651 is the fuel gauge, not the pack
     assert battery.health_percent.value > 90
@@ -86,7 +86,7 @@ def test_battery(mac_collector):
 
 def test_percentage_max_capacity_is_not_mistaken_for_mah():
     battery = parsers.parse_battery({"MaxCapacity": 100, "DesignCapacity": 4629}, {})
-    assert battery.full_charge_capacity_mah.value is None
+    assert battery.full_charge_capacity.value is None
     assert battery.health_percent.value is None
 
 

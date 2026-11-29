@@ -1,2 +1,3 @@
 -r base.txt
-# Placeholder: the linux collector is not implemented yet.
+# No extra Python packages. System tools: lsblk and udevadm (standard); iw, ethtool, dmidecode
+# and smartmontools (smartctl) add detail when present.

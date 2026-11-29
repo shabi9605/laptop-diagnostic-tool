@@ -8,7 +8,7 @@ from collections.abc import Callable
 from functools import partial
 
 from app.collectors import smartctl
-from app.collectors.base import Collected, HardwareCollector
+from app.collectors.base import Collected, HardwareCollector, info, optional, warn
 from app.collectors.command import CommandError, Runner, parse_json, parse_plist, run_command
 from app.collectors.macos import parsers
 from app.collectors.macos.display_size import read_display_sizes
@@ -21,10 +21,8 @@ from app.models.hardware import (
     NetworkAdapter,
     OtherComponent,
     ScanWarning,
-    Severity,
     StorageDevice,
     SystemInfo,
-    found,
 )
 from app.services.normalization import positive_int
 
@@ -96,22 +94,20 @@ class MacOSCollector(HardwareCollector):
         hardware = parsers.first(
             parsers.items(self._profile("SPHardwareDataType"), "SPHardwareDataType")
         )
-        expert = self._optional(
-            "system", lambda: self._ioreg("IOPlatformExpertDevice"), _EMPTY, warnings
-        )
-        info = parsers.parse_system(hardware, expert)
+        expert = optional("system", lambda: self._ioreg("IOPlatformExpertDevice"), _EMPTY, warnings)
+        system = parsers.parse_system(hardware, expert)
         if hardware.get("chip_type"):
             warnings.append(
-                _info("system", "Apple Silicon has no BIOS/UEFI; the iBoot version is reported.")
+                info("system", "Apple Silicon has no BIOS/UEFI; the iBoot version is reported.")
             )
-        return Collected(info, warnings)
+        return Collected(system, warnings)
 
     def collect_cpu(self) -> Collected[CpuInfo]:
         cpu = parsers.parse_cpu(self._sysctl())
         warnings = []
         if cpu.base_speed_hz.value is None and cpu.vendor.value == "Apple":
             cpu.base_speed_hz.status = Availability.UNSUPPORTED
-            warnings.append(_info("cpu", "Apple Silicon does not publish a base clock speed."))
+            warnings.append(info("cpu", "Apple Silicon does not publish a base clock speed."))
         return Collected(cpu, warnings)
 
     def collect_memory(self) -> Collected[MemoryInfo]:
@@ -123,21 +119,21 @@ class MacOSCollector(HardwareCollector):
                 for reading in (module.speed_mhz, module.part_number, module.serial, module.slot):
                     reading.status = Availability.UNSUPPORTED
             warnings.append(
-                _info(
+                info(
                     "memory",
                     "Unified memory is part of the chip package: macOS exposes no "
                     "per-module speed, part number or serial.",
                 )
             )
         elif not memory.modules:
-            warnings.append(_warn("memory", Availability.UNAVAILABLE, "No memory modules listed."))
+            warnings.append(warn("memory", Availability.UNAVAILABLE, "No memory modules listed."))
         return Collected(memory, warnings)
 
     def collect_storage(self) -> Collected[list[StorageDevice]]:
         warnings: list[ScanWarning] = []
         listing = parse_plist(self._run([DISKUTIL, "list", "-plist", "physical"]), "diskutil")
         profiles = parsers.profiler_drives(
-            self._optional(
+            optional(
                 "storage",
                 lambda: self._profile("SPNVMeDataType", "SPSerialATADataType"),
                 _EMPTY,
@@ -147,52 +143,33 @@ class MacOSCollector(HardwareCollector):
         tool = self._find_smartctl()
         drives: list[StorageDevice] = []
         for name in listing.get("WholeDisks", []) if isinstance(listing, dict) else []:
-            info = self._optional("storage", partial(self._disk_info, name), None, warnings)
-            if info is None:
+            details = optional("storage", partial(self._disk_info, name), None, warnings)
+            if details is None:
                 continue
-            drive = parsers.parse_drive(info, profiles.get(name))
+            drive = parsers.parse_drive(details, profiles.get(name))
             if drive.internal is False:
                 warnings.append(
-                    _info("storage", f"External drive {name} is shown but left out of the report.")
+                    info("storage", f"External drive {name} is shown but left out of the report.")
                 )
             elif tool:
-                self._apply_smartctl(tool, drive, warnings)
+                smartctl.apply_smart(
+                    drive, tool, f"/dev/{drive.device}", warnings, self._read_smart
+                )
             else:
                 drive.power_on_hours.status = Availability.UNSUPPORTED
             drives.append(drive)
         if not tool:
-            warnings.append(
-                _warn(
-                    "storage",
-                    Availability.UNSUPPORTED,
-                    "Power-on hours need smartctl (smartmontools), which is not installed.",
-                )
-            )
+            warnings.append(smartctl.missing_smartctl())
         return Collected(drives, warnings)
 
     def _disk_info(self, name: str) -> parsers.Json:
         document = parse_plist(self._run([DISKUTIL, "info", "-plist", name]), "diskutil")
         return document if isinstance(document, dict) else {}
 
-    def _apply_smartctl(self, tool: str, drive: StorageDevice, warnings: list[ScanWarning]) -> None:
-        try:
-            data = self._read_smart(tool, f"/dev/{drive.device}")
-        except CommandError as exc:
-            drive.power_on_hours.status = exc.availability
-            warnings.append(_warn("storage", exc.availability, f"{drive.device}: {exc}"))
-            return
-        drive.power_on_hours = found(data.power_on_hours, "smartctl")
-        if data.passed is not None:
-            drive.smart_passed = found(data.passed, "smartctl")
-        if drive.serial.value is None:
-            drive.serial = found(data.serial, "smartctl")
-
     def collect_batteries(self) -> Collected[list[BatteryInfo]]:
         warnings: list[ScanWarning] = []
         registry = self._ioreg("AppleSmartBattery")
-        document = self._optional(
-            "battery", lambda: self._profile("SPPowerDataType"), _EMPTY, warnings
-        )
+        document = optional("battery", lambda: self._profile("SPPowerDataType"), _EMPTY, warnings)
         power = next(
             (
                 entry
@@ -203,7 +180,7 @@ class MacOSCollector(HardwareCollector):
         )
         battery = parsers.parse_battery(registry, power)
         if battery is None:
-            warnings.append(_warn("battery", Availability.UNAVAILABLE, "No battery detected."))
+            warnings.append(warn("battery", Availability.UNAVAILABLE, "No battery detected."))
         return Collected([battery] if battery else [], warnings)
 
     def collect_displays(self) -> Collected[list[DisplayInfo]]:
@@ -217,15 +194,15 @@ class MacOSCollector(HardwareCollector):
         for display in displays:
             if display.internal and display.diagonal_inches.value is None:
                 warnings.append(
-                    _warn("display", Availability.UNAVAILABLE, "Physical panel size not exposed.")
+                    warn("display", Availability.UNAVAILABLE, "Physical panel size not exposed.")
                 )
             if display.internal is not True:
                 warnings.append(
-                    _info("display", "External display is shown but left out of the report.")
+                    info("display", "External display is shown but left out of the report.")
                 )
         if not any(display.internal for display in displays):
             warnings.append(
-                _warn("display", Availability.UNAVAILABLE, "Built-in display not detected.")
+                warn("display", Availability.UNAVAILABLE, "Built-in display not detected.")
             )
         return Collected(displays, warnings)
 
@@ -233,28 +210,26 @@ class MacOSCollector(HardwareCollector):
         warnings: list[ScanWarning] = []
         document: parsers.Json = {}
         for data_type in ("SPAirPortDataType", "SPBluetoothDataType", "SPEthernetDataType"):
-            document |= self._optional(
-                "network", partial(self._profile, data_type), _EMPTY, warnings
-            )
+            document |= optional("network", partial(self._profile, data_type), _EMPTY, warnings)
         adapters = parsers.parse_network(document)
         if not any(adapter.kind == "LAN" for adapter in adapters) and not warnings:
-            warnings.append(_info("network", "No Ethernet (LAN) controller detected."))
+            warnings.append(info("network", "No Ethernet (LAN) controller detected."))
         return Collected(adapters, warnings)
 
     def collect_other(self) -> Collected[list[OtherComponent]]:
         warnings: list[ScanWarning] = []
-        media = self._optional(
+        media = optional(
             "other",
             lambda: self._profile("SPDisplaysDataType", "SPAudioDataType", "SPCameraDataType"),
             _EMPTY,
             warnings,
         )
         components = parsers.parse_multimedia(media)
-        components += self._optional(
+        components += optional(
             "other", lambda: parsers.parse_input_devices(self._hid_records()), [], warnings
         )
-        components += self._optional("other", self._ports, [], warnings)
-        components += self._optional("other", self._security, [], warnings)
+        components += optional("other", self._ports, [], warnings)
+        components += optional("other", self._security, [], warnings)
         return Collected(components, warnings)
 
     def _hid_records(self) -> list[parsers.Json]:
@@ -280,23 +255,3 @@ class MacOSCollector(HardwareCollector):
             parsers.first(parsers.items(document, "SPiBridgeDataType")),
             bool(self._ioreg("AppleSEPManager")),
         )
-
-    def _optional[T](
-        self, area: str, action: Callable[[], T], fallback: T, warnings: list[ScanWarning]
-    ) -> T:
-        """Run one sub-step; on failure record a warning and carry on."""
-        try:
-            return action()
-        except CommandError as exc:
-            warnings.append(_warn(area, exc.availability, str(exc)))
-            return fallback
-
-
-def _warn(area: str, code: Availability, message: str) -> ScanWarning:
-    return ScanWarning(area=area, code=code, message=message)
-
-
-def _info(area: str, message: str) -> ScanWarning:
-    return ScanWarning(
-        area=area, code=Availability.UNSUPPORTED, message=message, severity=Severity.INFO
-    )

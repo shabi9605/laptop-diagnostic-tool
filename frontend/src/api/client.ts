@@ -1,4 +1,4 @@
-import type { Health, Inventory, Key, ScanResult, ScanState } from "../types";
+import type { Health, Key, ScanResult, ScanState } from "../types";
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -21,7 +21,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 export const api = {
   health: () => request<Health>("/api/health"),
   keyboardLayout: () => request<Key[][]>("/api/keyboard-layout"),
-  startScan: (inventory: Inventory) => request<ScanState>("/api/scans", inventory),
+  startScan: () => request<ScanState>("/api/scans", {}),
   scan: (id: string) => request<ScanState>(`/api/scans/${id}`),
   result: (id: string) => request<ScanResult>(`/api/scans/${id}/result`),
   keyboardTest: (id: string, received: string[]) =>

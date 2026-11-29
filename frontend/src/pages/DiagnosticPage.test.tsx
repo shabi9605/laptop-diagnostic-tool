@@ -7,7 +7,7 @@ import { DiagnosticPage } from "./DiagnosticPage";
 const missing = { value: null, status: "permission_denied", source: "" };
 const val = (value: unknown) => ({ value, status: "detected", source: "t" });
 
-const health = { app: "x", version: "9.9", os_name: "TestOS", os_version: "1", architecture: "x64", supported: true };
+const health = { app: "x", version: "9.9", os_name: "TestOS", os_version: "1", architecture: "x64", supported: true, verified: true };
 const state = (status: ScanState["status"], done = 1): ScanState => ({
   scan_id: "s1", status, report_id: "r1", error: status === "failed" ? "No hardware read" : null,
   stages: ["A", "B"].map((label, i) => ({ key: label, label, status: i < done ? "done" : "running" })),
@@ -61,10 +61,10 @@ test("idle shows the OS and notice, and does not scan by itself", async () => {
   expect(calls.map(([path]) => path)).toEqual(["/api/health"]);
 });
 
-test("there is no OS selector", async () => {
+test("nothing has to be filled in or selected", async () => {
   const { container } = render(<DiagnosticPage />);
   await screen.findByRole("button", { name: "Start diagnostic" });
-  expect(container.querySelector("select, input[type=radio]")).toBeNull();
+  expect(container.querySelector("select, input, form")).toBeNull();
 });
 
 test("scanning shows the real number of finished stages", async () => {
@@ -115,6 +115,13 @@ test("unsupported OS offers no scan", async () => {
   render(<DiagnosticPage />);
   expect(await screen.findByText("TestOS is not supported yet")).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("an untested OS is labelled as such but can be scanned", async () => {
+  routes["/api/health"] = () => ({ ...health, verified: false });
+  render(<DiagnosticPage />);
+  expect(await screen.findByText(/has not been checked on real hardware/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Start diagnostic" })).toBeTruthy();
 });
 
 test("backend offline is explained", async () => {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -77,6 +78,7 @@ class CpuInfo(BaseModel):
     physical_cores: Reading[int] = Field(default_factory=_i)
     logical_cores: Reading[int] = Field(default_factory=_i)
     base_speed_hz: Reading[int] = Field(default_factory=_i)
+    generation: Reading[str] = Field(default_factory=_t)
     core_layout: Reading[str] = Field(default_factory=_t)
 
 
@@ -112,8 +114,9 @@ class BatteryInfo(BaseModel):
     manufacturer: Reading[str] = Field(default_factory=_t)
     model: Reading[str] = Field(default_factory=_t)
     serial: Reading[str] = Field(default_factory=_t)
-    design_capacity_mah: Reading[int] = Field(default_factory=_i)
-    full_charge_capacity_mah: Reading[int] = Field(default_factory=_i)
+    capacity_unit: Literal["mAh", "mWh"] = "mAh"
+    design_capacity: Reading[int] = Field(default_factory=_i)
+    full_charge_capacity: Reading[int] = Field(default_factory=_i)
     charge_percent: Reading[int] = Field(default_factory=_i)
     health_percent: Reading[float] = Field(default_factory=_f)
     cycle_count: Reading[int] = Field(default_factory=_i)

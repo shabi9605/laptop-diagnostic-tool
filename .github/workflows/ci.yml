@@ -1,0 +1,43 @@
+# Tests on all three OSes, plus a real scan of the runner itself. Runners are virtual
+# machines, so a pass shows the collectors run, not that laptop hardware is read correctly.
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements/dev.txt
+      - run: ruff check backend scripts packaging
+      - run: mypy
+      - run: pytest -q
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: Scan this runner
+        run: python -m app --scan-once
+      - name: Build the package and scan with it
+        shell: bash
+        run: |
+          python packaging/build.py
+          ./dist/laptop-diagnostic/laptop-diagnostic --scan-once

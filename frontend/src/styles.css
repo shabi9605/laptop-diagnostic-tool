@@ -35,11 +35,6 @@ p { margin: 0 0 12px; }
 .status-line { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
-fieldset { border: 0; padding: 0; margin: 0 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
-legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
-label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
-input { font: inherit; font-size: 15px; color: var(--text); background: var(--bg); width: 100%;
-  border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
 button, .button { font: inherit; font-weight: 600; color: var(--text); background: var(--surface);
   border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; cursor: pointer;
   text-decoration: none; display: inline-block; }
@@ -101,6 +96,7 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 .key.Space { flex-grow: 8; }
 .key.Backspace, .key.Tab, .key.Enter, .key.ShiftLeft, .key.ShiftRight { flex-grow: 2; flex-basis: 56px; }
 @media (max-width: 560px) {
-  main { padding: 24px 16px 48px; } .panel { padding: 20px; } fieldset { grid-template-columns: 1fr; }
+  main { padding: 24px 16px 48px; } .panel { padding: 20px; }
   .warnings li { grid-template-columns: 1fr; gap: 4px; }
 }
+.caution { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 12px 16px; font-size: 14px; }

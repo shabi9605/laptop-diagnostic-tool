@@ -65,20 +65,16 @@ def parse_system(hardware: Json, platform_expert: Json) -> SystemInfo:
         platform_expert.get("board-id")
     )
     return SystemInfo(
-        manufacturer=found(_short_maker(maker), io),
+        manufacturer=found(norm.short_maker(maker), io),
         model=found(model, sp),
         serial=found(norm.clean_text(hardware.get("serial_number")), sp),
         part_number=found(norm.clean_text(hardware.get("model_number")), sp),
         uuid=found(norm.clean_text(hardware.get("platform_UUID")), sp),
-        board_manufacturer=found(_short_maker(maker) if board else None, io),
+        board_manufacturer=found(norm.short_maker(maker) if board else None, io),
         board_model=found(board, io),
         board_serial=found(device_tree_text(platform_expert.get("mlb-serial-number")), io),
         firmware=found(firmware, sp),
     )
-
-
-def _short_maker(maker: str | None) -> str | None:
-    return re.sub(r",?\s+Inc\.?$", "", maker) if maker else None
 
 
 def parse_sysctl(output: bytes) -> dict[str, str]:
@@ -211,8 +207,8 @@ def parse_battery(registry: Json, power: Json) -> BatteryInfo | None:
             or norm.clean_text(registry.get("BatterySerialNumber")),
             io,
         ),
-        design_capacity_mah=found(design, io),
-        full_charge_capacity_mah=found(full, io),
+        design_capacity=found(design, io),
+        full_charge_capacity=found(full, io),
         charge_percent=found(charge if isinstance(charge, int) else None, sp),
         health_percent=found(norm.battery_health_percent(full, design), "calculated"),
         cycle_count=found(cycles if isinstance(cycles, int) else None, io),
@@ -356,7 +352,7 @@ def parse_multimedia(document: Json) -> list[OtherComponent]:
         for device in group.get("_items", []):
             if device.get("coreaudio_device_transport") != "coreaudio_device_type_builtin":
                 continue
-            maker = _short_maker(norm.clean_text(device.get("coreaudio_device_manufacturer")))
+            maker = norm.short_maker(norm.clean_text(device.get("coreaudio_device_manufacturer")))
             for key, category in (
                 ("coreaudio_device_output", OtherCategory.AUDIO),
                 ("coreaudio_device_input", OtherCategory.MICROPHONE),

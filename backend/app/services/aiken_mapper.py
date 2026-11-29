@@ -88,6 +88,7 @@ def _cpu(snapshot: HardwareSnapshot) -> list[AikenComponent]:
             Size=_n(cpu.physical_cores),
             Speed=norm.format_ghz(cpu.base_speed_hz.value) if cpu.base_speed_hz.value else "",
             Info1=f"Threads: {threads}" if threads else "",
+            Info2=_s(cpu.generation),
             Info3=_s(cpu.core_layout),
         )
     ]
@@ -116,11 +117,11 @@ def _battery(snapshot: HardwareSnapshot) -> list[AikenComponent]:
     entries = []
     for battery in snapshot.batteries:
         health, charge = battery.health_percent.value, battery.charge_percent.value
-        design = battery.design_capacity_mah.value
-        full = battery.full_charge_capacity_mah.value
+        design = battery.design_capacity.value
+        full = battery.full_charge_capacity.value
         capacities = [
-            f"Design capacity: {design} mAh" if design else "",
-            f"Current capacity: {full} mAh" if full else "",
+            f"Design capacity: {design} {battery.capacity_unit}" if design else "",
+            f"Current capacity: {full} {battery.capacity_unit}" if full else "",
         ]
         tested, comment = _battery_verdict(battery.os_condition.value)
         entries.append(

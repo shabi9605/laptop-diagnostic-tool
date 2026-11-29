@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../api/client";
-import type { Inventory, ScanResult, ScanState } from "../../types";
+import type { ScanResult, ScanState } from "../../types";
 
 const POLL_MS = 300;
 
@@ -16,13 +16,13 @@ export function useScan() {
   const run = useRef(0);
   useEffect(() => () => void run.current++, []);
 
-  const start = useCallback(async (inventory: Inventory) => {
+  const start = useCallback(async () => {
     const mine = ++run.current;
     const current = () => mine === run.current;
     let state: ScanState | null = null;
     setView({ phase: "scanning", state });
     try {
-      state = await api.startScan(inventory);
+      state = await api.startScan();
       while (current() && state.status === "running") {
         setView({ phase: "scanning", state });
         await new Promise((resolve) => setTimeout(resolve, POLL_MS));

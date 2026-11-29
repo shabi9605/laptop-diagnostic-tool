@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import { Value } from "../../components/Value";
 import type { Hardware } from "../../types";
 
-const ram = (bytes: number) => `${bytes / 1024 ** 3} GB`;
+const ram = (bytes: number) => `${Math.round((bytes / 1024 ** 3) * 10) / 10} GB`;
 const disk = (bytes: number) => `${Math.round(bytes / 1e9)} GB`;
-const mah = (value: number) => `${value} mAh`;
 
 function Card({ title, headline, rows }: {
   title: string; headline: ReactNode; rows: [string, ReactNode][];
@@ -65,8 +64,10 @@ export function SummaryCards({ hardware }: { hardware: Hardware }) {
         <Card key={i} title="Battery" headline={<>
           <Value reading={b.health_percent} format={(v) => `${v}% health`} /></>} rows={[
           ["Charge now", <Value reading={b.charge_percent} format={(v) => `${v}%`} />],
-          ["Design capacity", <Value reading={b.design_capacity_mah} format={mah} />],
-          ["Current capacity", <Value reading={b.full_charge_capacity_mah} format={mah} />],
+          ["Design capacity", <Value reading={b.design_capacity}
+            format={(v) => `${v} ${b.capacity_unit}`} />],
+          ["Current capacity", <Value reading={b.full_charge_capacity}
+            format={(v) => `${v} ${b.capacity_unit}`} />],
           ["Cycles", <Value reading={b.cycle_count} />],
         ]} />
       ))}

@@ -1,2 +1,3 @@
 -r base.txt
-# Placeholder: the windows collector is not implemented yet.
+# No extra Python packages. Optional: smartmontools (smartctl), which must be run as
+# administrator for SMART data.

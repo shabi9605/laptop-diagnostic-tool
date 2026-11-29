@@ -48,6 +48,7 @@ def run_command(
             timeout=timeout,
             check=False,
             stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except FileNotFoundError as exc:
         raise CommandNotFound(f"{tool} is not installed") from exc

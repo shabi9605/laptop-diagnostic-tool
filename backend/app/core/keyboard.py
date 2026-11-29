@@ -7,12 +7,12 @@ which the OS or browser can intercept, so a missing event would prove nothing.
 KEY_ROWS: list[list[tuple[str, str]]] = [
     [("Backquote", "`")]
     + [(f"Digit{d}", d) for d in "1234567890"]
-    + [("Minus", "-"), ("Equal", "="), ("Backspace", "Delete")],
+    + [("Minus", "-"), ("Equal", "="), ("Backspace", "Backspace")],
     [("Tab", "Tab")]
     + [(f"Key{c}", c) for c in "QWERTYUIOP"]
     + [("BracketLeft", "["), ("BracketRight", "]"), ("Backslash", "\\")],
     [(f"Key{c}", c) for c in "ASDFGHJKL"]
-    + [("Semicolon", ";"), ("Quote", "'"), ("Enter", "Return")],
+    + [("Semicolon", ";"), ("Quote", "'"), ("Enter", "Enter")],
     [("ShiftLeft", "L Shift")]
     + [(f"Key{c}", c) for c in "ZXCVBNM"]
     + [("Comma", ","), ("Period", "."), ("Slash", "/"), ("ShiftRight", "R Shift")],
