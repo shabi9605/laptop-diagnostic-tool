@@ -16,6 +16,7 @@ class Health(BaseModel):
     architecture: str
     supported: bool
     verified: bool
+    report_directory: str
 
 
 class Key(BaseModel):
@@ -34,6 +35,7 @@ def health(request: Request) -> Health:
         architecture=info.architecture,
         supported=request.app.state.scans is not None,
         verified=is_verified(info),
+        report_directory=str(request.app.state.writer.directory),
     )
 
 

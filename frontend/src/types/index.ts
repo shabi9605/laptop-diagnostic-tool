@@ -6,6 +6,7 @@ export interface Reading<T> { value: T | null; status: Availability; source: str
 export interface Health {
   app: string; version: string; os_name: string; os_version: string;
   architecture: string; supported: boolean; verified: boolean;
+  report_directory: string;
 }
 
 export type ScanStatus = "running" | "completed" | "completed_with_warnings" | "failed";

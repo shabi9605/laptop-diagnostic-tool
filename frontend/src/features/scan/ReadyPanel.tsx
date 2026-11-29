@@ -34,6 +34,7 @@ export function ReadyPanel({ health, onStart }: {
         file written is the report. Personal files and Wi-Fi network names are not read, and no data
         leaves this computer.
       </p>
+      <p className="notice">Reports are saved in <span className="mono path">{health.report_directory}</span></p>
     </section>
   );
 }

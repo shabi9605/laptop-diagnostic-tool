@@ -7,7 +7,7 @@ import { DiagnosticPage } from "./DiagnosticPage";
 const missing = { value: null, status: "permission_denied", source: "" };
 const val = (value: unknown) => ({ value, status: "detected", source: "t" });
 
-const health = { app: "x", version: "9.9", os_name: "TestOS", os_version: "1", architecture: "x64", supported: true, verified: true };
+const health = { app: "x", version: "9.9", os_name: "TestOS", os_version: "1", architecture: "x64", supported: true, verified: true, report_directory: "/stick/reports" };
 const state = (status: ScanState["status"], done = 1): ScanState => ({
   scan_id: "s1", status, report_id: "r1", error: status === "failed" ? "No hardware read" : null,
   stages: ["A", "B"].map((label, i) => ({ key: label, label, status: i < done ? "done" : "running" })),
@@ -58,6 +58,7 @@ test("idle shows the OS and notice, and does not scan by itself", async () => {
   await screen.findByRole("button", { name: "Start diagnostic" });
   expect(screen.getByText(/TestOS 1 · x64 · v9.9/)).toBeTruthy();
   expect(screen.getByText("Read-only.")).toBeTruthy();
+  expect(screen.getByText("/stick/reports")).toBeTruthy();
   expect(calls.map(([path]) => path)).toEqual(["/api/health"]);
 });
 

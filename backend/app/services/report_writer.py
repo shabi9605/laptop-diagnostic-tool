@@ -27,6 +27,10 @@ class ReportWriter:
     def __init__(self, directory: Path) -> None:
         self._directory = directory
 
+    @property
+    def directory(self) -> Path:
+        return self._directory
+
     def path_for(self, report_id: str) -> Path:
         """Resolve an id to a path. Strict ids make traversal impossible."""
         if not _REPORT_ID.fullmatch(report_id):

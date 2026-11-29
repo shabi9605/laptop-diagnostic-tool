@@ -1,5 +1,5 @@
-# Tests on all three OSes, plus a real scan of the runner itself. Runners are virtual
-# machines, so a pass shows the collectors run, not that laptop hardware is read correctly.
+# Tests and standalone builds for every OS. Runners are virtual machines, so a pass shows the
+# collectors run, not that laptop hardware is read correctly.
 name: CI
 on:
   push:
@@ -11,9 +11,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - { os: windows-latest, package: windows-x64 }
+          - { os: ubuntu-22.04, package: linux-x64 } # older glibc runs on more distributions
+          - { os: macos-latest, package: macos-arm64 }
+          - { os: macos-15-intel, package: macos-x64 }
+    name: ${{ matrix.package }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
     env:
       PYTHONPATH: backend
     steps:
@@ -34,10 +42,55 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
-      - name: Scan this runner
+      - name: Scan this runner from source
         run: python -m app --scan-once
-      - name: Build the package and scan with it
-        shell: bash
+      - name: Build the standalone package
+        run: python packaging/build.py
+      - name: Scan with the package, without Python on the PATH (macOS, Linux)
+        if: runner.os != 'Windows'
         run: |
-          python packaging/build.py
-          ./dist/laptop-diagnostic/laptop-diagnostic --scan-once
+          cp -R dist/laptop-diagnostic "$RUNNER_TEMP/alone"
+          cd "$RUNNER_TEMP/alone"
+          env -i HOME="$HOME" PATH=/usr/bin:/bin ./laptop-diagnostic --scan-once
+          ls reports/*.json
+      - name: Scan with the package in a container that has no Python (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/dist/laptop-diagnostic:/opt/ld:ro" debian:12-slim sh -c '
+            if command -v python3; then echo "Python is present"; exit 1; fi
+            /opt/ld/laptop-diagnostic --scan-once && ls /root/LaptopDiagnostic/reports/*.json'
+      - name: Scan with the package, without Python on the PATH (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Copy-Item -Recurse dist\laptop-diagnostic "$env:RUNNER_TEMP\alone"
+          Set-Location "$env:RUNNER_TEMP\alone"
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:PYTHONPATH = ''
+          if (Get-Command python -ErrorAction SilentlyContinue) { throw 'Python is on the PATH' }
+          $ErrorActionPreference = 'Continue'
+          & .\laptop-diagnostic.exe --scan-once
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem -ErrorAction Stop reports\*.json
+      - name: Open the UI from the package
+        run: |
+          ./dist/laptop-diagnostic/laptop-diagnostic --no-browser &
+          app=$!
+          for _ in $(seq 30); do curl -fs http://127.0.0.1:8765/api/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:8765/ | grep -q '<div id="root">'
+          kill $app || true
+      # tar keeps the executable permission, which artifact zips lose.
+      - name: Archive the package
+        run: |
+          rm -rf dist/laptop-diagnostic/reports
+          if [ "$RUNNER_OS" = Windows ]; then
+            (cd dist && 7z a -bso0 "../laptop-diagnostic-${{ matrix.package }}.zip" laptop-diagnostic)
+          else
+            tar -czf "laptop-diagnostic-${{ matrix.package }}.tar.gz" -C dist laptop-diagnostic
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laptop-diagnostic-${{ matrix.package }}
+          path: laptop-diagnostic-${{ matrix.package }}.*
+          if-no-files-found: error
+          retention-days: 30
